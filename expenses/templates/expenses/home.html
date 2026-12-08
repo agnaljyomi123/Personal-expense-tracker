@@ -1,0 +1,375 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Personal Expense Tracker</title>
+    <link rel="stylesheet" href="{% static 'expenses/style.css' %}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>My Expense Tracker</h1>
+
+        <p class="welcome">
+            Welcome back! Here's your financial overview.
+        </p>
+
+        <div class="dashboard">
+
+    <div class="summary-grid">
+
+    <div class="card income">
+                <h3>Total Income</h3>
+                <h2>₹{{ total_income }}</h2>
+            </div>
+
+            <div class="card expense">
+    <h3>Total Expenses</h3>
+    <h2>₹{{ total_expenses }}</h2>
+</div>
+
+            <!-- AVAILABLE BALANCE CARD -->
+
+<div class="card balance">
+    <h3>Available Balance</h3>
+    <h2>₹{{ balance|floatformat:2 }}</h2>
+</div>
+
+
+<!-- FINANCIAL MESSAGE CARD -->
+
+<div class="card">
+    <h3>Financial Insight</h3>
+    <p>{{ financial_message }}</p>
+</div>
+
+
+<!-- MONTHLY BUDGET CARD -->
+
+<div class="card">
+    <h3>Monthly Budget</h3>
+
+    {% if budget %}
+
+        <p>Monthly Budget: ₹{{ budget.amount }}</p>
+        <p>Total Spent: ₹{{ monthly_total_expenses }}</p>
+        <p>Remaining Budget: ₹{{ remaining_budget }}</p>
+        <p>Budget Used: {{ budget_percentage|floatformat:2 }}%</p>
+
+        <progress value="{{ budget_percentage }}" max="100"></progress>
+
+        <p>{{ budget_message }}</p>
+
+    {% else %}
+
+        <p>{{ budget_message }}</p>
+
+        <a href="{% url 'add_budget' %}">Set Monthly Budget</a>
+
+    {% endif %}
+</div>
+
+
+<!-- FINANCIAL INSIGHTS CARD -->
+
+<div class="card">
+    <h3>Financial Insights</h3>
+
+    <p><strong>Total Savings:</strong> ₹{{ total_savings }}</p>
+
+    <p><strong>Savings Percentage:</strong>
+        {{ savings_percentage|floatformat:2 }}%
+    </p>
+
+    <p><strong>Highest Spending Category:</strong>
+        {{ highest_spending_category }}
+    </p>
+
+    <p><strong>Average Expense:</strong>
+        ₹{{ average_expense|floatformat:2 }}
+    </p>
+</div>
+    </div>
+<hr>
+
+<h2>Monthly Spending Comparison</h2>
+
+<p>
+    Current Month Expenses:
+    ₹{{ current_month_expenses }}
+</p>
+
+<p>
+    Previous Month Expenses:
+    ₹{{ previous_month_expenses }}
+</p>
+
+<p>
+    Difference:
+    ₹{{ expense_difference }}
+</p>
+
+{% if expense_difference > 0 %}
+    <p>Your expenses have increased compared to last month.</p>
+
+{% elif expense_difference < 0 %}
+    <p>Your expenses have decreased compared to last month.</p>
+
+{% else %}
+    <p>Your expenses are the same as last month.</p>
+{% endif %}
+<hr>
+
+<h2>Monthly Income vs Expenses</h2>
+
+
+<canvas id="monthlyChart" width="600" height="300"></canvas>
+
+{{ chart_labels|json_script:"chart-labels" }}
+{{ expense_values|json_script:"expense-values" }}
+{{ income_values|json_script:"income-values" }}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    
+
+const labels = JSON.parse(
+    document.getElementById('chart-labels').textContent
+);
+
+const expenses = JSON.parse(
+    document.getElementById('expense-values').textContent
+);
+
+const income = JSON.parse(
+    document.getElementById('income-values').textContent
+);
+
+const ctx = document.getElementById('monthlyChart');
+
+new Chart(ctx, {
+    type: 'bar',
+
+    data: {
+        labels: labels,
+
+        datasets: [
+            {
+                label: 'Monthly Expenses',
+                data: expenses
+            },
+            {
+                label: 'Monthly Income',
+                data: income
+            }
+        ]
+    },
+
+    options: {
+        responsive: true,
+
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+</script>
+
+
+<!-- NEW SAVINGS CHART GOES HERE -->
+
+<hr>
+
+<h2>Monthly Savings Trend</h2>
+
+<canvas id="savingsChart"></canvas>
+
+{{ savings_values|json_script:"savings-values" }}
+
+<script>
+const savings = JSON.parse(
+    document.getElementById('savings-values').textContent
+);
+
+const savingsCtx = document.getElementById('savingsChart');
+
+new Chart(savingsCtx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Monthly Savings',
+            data: savings,
+            fill: false,
+            tension: 0.3
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+</script>
+
+
+
+
+        </div>
+        <!-- MONTHLY FINANCIAL OVERVIEW -->
+
+<hr>
+
+<h2>Monthly Financial Overview</h2>
+
+<div class="card">
+    <h3>Current Month Income</h3>
+    <p>₹{{ current_month_income }}</p>
+</div>
+
+<div class="card">
+    <h3>Current Month Expenses</h3>
+    <p>₹{{ current_month_expenses }}</p>
+</div>
+
+<div class="card">
+    <h3>Current Month Savings</h3>
+    <p>₹{{ current_month_savings }}</p>
+</div>
+
+<div class="card">
+    <h3>Total Transactions</h3>
+    <p>{{ total_transactions }}</p>
+</div>
+
+        <div class="actions">
+
+            <h2>Quick Actions</h2>
+
+            <a href="{% url 'add_expense' %}">
+    <button>Add Expense</button>
+</a>
+
+            <a href="{% url 'add_income' %}">
+    <button>Add Income</button>
+</a>
+
+            <a href="{% url 'transactions' %}">
+    <button>View Transactions</button>
+</a>
+<a href="{% url 'category_analysis' %}">
+    <button>Category Analysis</button>
+</a>
+<a href="{% url 'add_budget' %}">
+    <button>Set Monthly Budget</button>
+</a>
+<a href="{% url 'budget_history' %}">
+    <button>Budget History</button>
+</a>
+
+<a href="{% url 'export_transactions' %}">
+    <button>Export Transactions (CSV)</button>
+</a>
+
+<a href="{% url 'export_pdf' %}">
+    <button>Export Transactions (PDF)</button>
+</a>
+        </div>
+
+    </div>
+    <h2>Recent Expenses</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Amount</th>
+        <th>Category</th>
+        <th>Description</th>
+        <th>Date</th>
+    </tr>
+
+    {% for expense in recent_expenses %}
+    <tr>
+        <td>₹{{ expense.amount }}</td>
+        <td>{{ expense.category }}</td>
+        <td>{{ expense.description }}</td>
+        <td>{{ expense.date }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">No recent expenses found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+
+<h2>Recent Income</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Amount</th>
+        <th>Source</th>
+        <th>Description</th>
+        <th>Date</th>
+    </tr>
+
+    {% for income in recent_incomes %}
+    <tr>
+        <td>₹{{ income.amount }}</td>
+        <td>{{ income.source }}</td>
+        <td>{{ income.description }}</td>
+        <td>{{ income.date }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">No recent income found.</td>
+    </tr>
+    {% endfor %}
+</table>
+<hr>
+
+<!-- RECENT TRANSACTIONS -->
+
+<h2>Recent Transactions</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Type</th>
+        <th>Amount</th>
+        <th>Category / Source</th>
+        <th>Date</th>
+    </tr>
+
+    {% for transaction in recent_transactions %}
+    <tr>
+        <td>{{ transaction.type }}</td>
+        <td>₹{{ transaction.amount }}</td>
+        <td>{{ transaction.category }}</td>
+        <td>{{ transaction.date }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">No transactions available.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<hr>
+<h3>Account</h3>
+
+<p>Welcome, {{ request.user.username }}</p>
+
+<a href="{% url 'logout' %}">Logout</a>
+
+</body>
+</html>

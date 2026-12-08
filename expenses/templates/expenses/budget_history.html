@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Budget History</title>
+</head>
+<body>
+
+    <h1>My Budget History</h1>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Month</th>
+            <th>Budget Amount</th>
+            <th>Total Spent</th>
+            <th>Remaining Budget</th>
+            <th>Action</th>
+        </tr>
+
+        {% for item in budget_history %}
+
+        <tr>
+            <td>{{ item.month|date:"F Y" }}</td>
+            <td>₹{{ item.amount }}</td>
+            <td>₹{{ item.total_spent }}</td>
+            <td>₹{{ item.remaining }}</td>
+
+            <td>
+    <a href="{% url 'edit_budget' item.id %}">Edit</a>
+</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="4">No budget history found.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <br>
+
+    <a href="/">Back to Dashboard</a>
+
+</body>
+</html>

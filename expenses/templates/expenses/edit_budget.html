@@ -1,0 +1,45 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Monthly Budget</title>
+</head>
+<body>
+
+    <h1>Edit Monthly Budget</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label>Month:</label>
+        <input
+            type="month"
+            name="month"
+            value="{{ budget.month|date:'Y-m' }}"
+            required
+        >
+
+        <br><br>
+
+        <label>Budget Amount:</label>
+        <input
+            type="number"
+            name="amount"
+            value="{{ budget.amount }}"
+            step="0.01"
+            min="0.01"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">Update Budget</button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'budget_history' %}">Back to Budget History</a>
+
+</body>
+</html>

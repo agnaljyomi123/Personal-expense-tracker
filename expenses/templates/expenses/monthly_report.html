@@ -1,0 +1,97 @@
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Monthly Reports</title>
+</head>
+
+<body>
+
+    <h1>Monthly Financial Reports</h1>
+
+    <h2>Monthly Expenses</h2>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Month</th>
+            <th>Total Expenses</th>
+        </tr>
+
+        {% for item in monthly_expenses %}
+
+        <tr>
+            <td>{{ item.month|date:"F Y" }}</td>
+            <td>₹{{ item.total|floatformat:2 }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="2">No expenses found.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+
+    <h2>Monthly Income</h2>
+
+    <table border="1" cellpadding="10">
+
+        <tr>
+            <th>Month</th>
+            <th>Total Income</th>
+        </tr>
+
+        {% for item in monthly_incomes %}
+
+        <tr>
+            <td>{{ item.month|date:"F Y" }}</td>
+            <td>₹{{ item.total|floatformat:2 }}</td>
+        </tr>
+
+        {% empty %}
+
+        <tr>
+            <td colspan="2">No income found.</td>
+        </tr>
+
+        {% endfor %}
+
+    </table>
+
+    <br>
+
+    <h2>Monthly Savings</h2>
+
+<table border="1" cellpadding="10">
+    <tr>
+        <th>Month</th>
+        <th>Total Income</th>
+        <th>Total Expenses</th>
+        <th>Savings</th>
+    </tr>
+
+    {% for item in monthly_savings %}
+    <tr>
+        <td>{{ item.month|date:"F Y" }}</td>
+        <td>₹{{ item.income|floatformat:2 }}</td>
+        <td>₹{{ item.expenses|floatformat:2 }}</td>
+        <td>₹{{ item.savings|floatformat:2 }}</td>
+    </tr>
+    {% empty %}
+    <tr>
+        <td colspan="4">No savings data found.</td>
+    </tr>
+    {% endfor %}
+</table>
+
+    <a href="/">Back to Dashboard</a>
+
+</body>
+
+</html>
+
